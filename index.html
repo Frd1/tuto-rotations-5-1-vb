@@ -125,6 +125,7 @@ function place(s,side,ph,lib,free){
     o[rf]=a.RF;o.Pt=front(z.Pt)?a.PtF:a.PtB;
     if(ph==='att'&&s===1){o.Pt=a.RF;o[rf]=a.PtF}}
   else{const b=T[ph==='def'?'def':'base'];o[rf]=b.RF;o[t.cf]=b.CF;o[xf]=b.XF;o[t.D]=b.D;o[rb]=b.RB;o[xb]=b.XB;
+    if(ph==='base'&&side==='rec'&&s===1){o.Pt=b.RF;o[rf]=b.XF}
     if(ph==='srv'){if(!free)for(const n of[4,3,2,5,6])o[t.at(n)]=SRV[s%3][n];o[t.at(1)]=[7.5,9.7]}}
   if(t.bench)o[t.bench]=[.1,10.2];
   return o;
@@ -144,16 +145,16 @@ function explain(id,s,side,ph){
     return[`Prêt à filer ${go}`,`Position ${z} dans l'ordre de rotation. ${S.free?'Tu peux déjà être à ta place de base avant le service.':'Colle-toi à ta future place sans doubler tes voisins, puis rejoins-la dès la frappe du serveur.'}`]}
   if(ph==='rec'){
     if(id==='P')return[f?(s===4?'Au filet, tout à gauche':'Au filet, déjà près de ta zone de passe'):s===1?'Caché derrière R1, à droite':s===6?'Caché derrière le pointu, près du filet':'Caché derrière C2, à gauche',s===4||s===5?'Tu ne reçois pas. Tu as la plus longue course : longe le filet vers la zone 2-3 dès que tu peux partir.':'Tu ne reçois pas. File entre les zones 2 et 3, face au réceptionneur, avant que le ballon arrive.'];
-    if(id==='Pt')return[f?(s===1?'À gauche, dégagé de la réception':'Près du filet, côté droit'):'Au fond, derrière les réceptionneurs',s===1?"Rotation particulière : tu attaques exceptionnellement en 4, puis tu reviens en 2 une fois le ballon passé.":f?"Tu ne reçois pas. Recule pour prendre ton élan en 2.":"Tu ne reçois pas. Laisse passer le ballon, puis rejoins la droite pour attaquer derrière les 3 mètres."];
+    if(id==='Pt')return[f?(s===1?'À gauche, dégagé de la réception':'Près du filet, côté droit'):'Au fond, derrière les réceptionneurs',s===1?"Rotation particulière : tu attaques exceptionnellement en 4, et tu y restes au filet une fois le ballon passé.":f?"Tu ne reçois pas. Recule pour prendre ton élan en 2.":"Tu ne reçois pas. Laisse passer le ballon, puis rejoins la droite pour attaquer derrière les 3 mètres."];
     if(C&&f)return['Près du filet, hors de la réception',"Laisse le couloir libre au passeur et aux réceptionneurs. Dès que la réception est jouée, prends ton élan au centre."];
     const x=REC[s][d?'D':id][0];
     return[`En réception, ${x<3?'à gauche':x<6?'au milieu':'à droite'}`,`Tu es un des trois réceptionneurs. Annonce « j'ai » tôt et envoie le ballon haut vers la zone 2-3.${d&&C?' Sans libéro, tu gardes ta place en ligne arrière.':''}${R&&f?' Ensuite, dégage-toi pour attaquer.':''}`]}
   if(ph==='att'||ph==='ctr'){
     if(id==='P')return['Au filet, entre 2 et 3',f?'Tu es avant : tu peux passer, ou attaquer en deuxième main.':'Tu es arrière : tu as trois attaquants devant, mais pas le droit d\'attaquer un ballon plus haut que le filet.'];
     if(d)return['En couverture, à gauche',"Rapproche-toi de l'attaquant, bas sur tes appuis, pour relever un ballon contré."];
-    if(id==='Pt')return f?(s===1&&ph==='att'?['Élan en 4','Tu attaques à gauche car tu y étais en réception. Croise avec R1 seulement après l\'attaque.']:['Élan en 2','Tu attaques à droite, dans le dos du passeur.']):['Élan derrière les 3 mètres, à droite',"Tu es arrière : prends ton appel avant la ligne d'attaque."];
+    if(id==='Pt')return f?(s===1&&ph==='att'?['Élan en 4','Tu attaques à gauche car tu y étais en réception. Après l\'attaque, reste en 4 au filet.']:['Élan en 2','Tu attaques à droite, dans le dos du passeur.']):['Élan derrière les 3 mètres, à droite',"Tu es arrière : prends ton appel avant la ligne d'attaque."];
     if(C)return['Élan au centre',"Pars tôt pour une attaque rapide. Même sans ballon, tu fixes le contreur central adverse."];
-    if(f)return s===1&&ph==='att'?['Élan en 2',"Tu attaques à droite, car le pointu est à gauche dans cette rotation. Tu rejoins le 4 après."]:['Élan en 4',"Sors large, presque hors du terrain, pour attaquer ouvert."];
+    if(f)return s===1&&ph==='att'?['Élan en 2',"Tu attaques à droite, car le pointu est à gauche dans cette rotation. Après l'attaque, reste en 2 au filet."]:['Élan en 4',"Sors large, presque hors du terrain, pour attaquer ouvert."];
     return['Prêt au pipe, axe du terrain',"Tu es arrière : attaque au centre en prenant ton appel derrière les 3 mètres, ou couvre."]}
   if(ph==='def'){const m="L'ailier adverse attaque en face de ta zone 2. ";
     if(d)return['En 5, sur la grande diagonale',m+"C'est là que passent les attaques les plus fréquentes : reste profond et orienté vers l'attaquant."];
@@ -162,9 +163,11 @@ function explain(id,s,side,ph){
     return f?['Au contre, côté ligne',m+"Tu places le contre et protèges la ligne. Le central vient se coller à toi."]:['En 1, sur la ligne',m+`Défends la ligne et les feintes derrière le contre.${id==='P'?' Si tu ne défends pas le ballon, pars passer.':''}`]}
   const after=side==='rec'?'Le ballon est passé chez eux. ':'Le service est parti. ';
   if(d)return['En 5, arrière gauche',after+'Avance les appuis et regarde leur passeur.'];
-  if(R)return f?['En 4, au filet',after+(s===1&&side==='rec'?'Tu reviens de la droite. ':'')+'Mains hautes, prêt à contrer leur attaquant de droite.']:['En 6, au fond',after+'Garde le terrain devant toi et lis le jeu.'];
+  if(s===1&&side==='rec'&&id==='Pt')return['En 4, au filet',after+'Tu restes à gauche. Mains hautes, prêt à contrer leur attaquant de droite.'];
+  if(s===1&&side==='rec'&&id==='R1')return['En 2, au filet',after+'Tu restes à droite. Prêt à contrer leur attaquant de gauche.'];
+  if(R)return f?['En 4, au filet',after+'Mains hautes, prêt à contrer leur attaquant de droite.']:['En 6, au fond',after+'Garde le terrain devant toi et lis le jeu.'];
   if(C)return['En 3, au centre du filet',after+'Lis leur passeur, prêt à te déplacer à gauche ou à droite.'];
-  return f?['En 2, au filet',after+(id==='Pt'&&s===1&&side==='rec'?'Tu reviens de la gauche. ':'')+'Prêt à contrer leur attaquant de gauche.']:['En 1, arrière droit',after+(id==='P'?'Défends d\'abord, passe ensuite.':'Défends, puis prépare ton attaque arrière.')];
+  return f?['En 2, au filet',after+'Prêt à contrer leur attaquant de gauche.']:['En 1, arrière droit',after+(id==='P'?'Défends d\'abord, passe ensuite.':'Défends, puis prépare ton attaque arrière.')];
 }
 
 // Dessin
