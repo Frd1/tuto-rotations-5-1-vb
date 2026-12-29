@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rotations 5-1</title>
+<meta name="description" content="Apprendre les placements du 5-1 au volley, avec ou sans libéro.">
+<meta name="theme-color" content="#0d4a5e">
+<meta name="apple-mobile-web-app-title" content="Rotations">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d4a5e;--deep:#08394a;--ink:#fff;--soft:#c9e2e9;--me:#ffd92e;--dark:#092b37;--court:#e9793a}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1120px;margin:auto;padding:14px 16px 28px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+h1,h2,button,select,.q{font-family:"Barlow Condensed",Barlow,sans-serif}
+h1{margin:0;font-size:34px;line-height:1;font-weight:700}
+h2{margin:0 0 4px;font-size:25px;line-height:1.1;font-weight:700}
+p{margin:0 0 8px;max-width:62ch}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+button,select{font-size:18px;font-weight:600;min-height:44px;border:0;border-radius:8px;color:var(--ink);background:var(--deep);padding:6px 12px;cursor:pointer;line-height:1.1}
+select{width:100%;background:var(--me);color:var(--dark)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.seg{display:flex;background:var(--deep);border-radius:8px}
+.seg button{flex:1;background:none;color:var(--soft);padding-inline:10px}
+.seg [aria-pressed=true]{background:#fff;color:var(--dark)}
+#mode{flex:none}#mode button{flex:none}
+.row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px;align-items:end}
+label{display:block;font-size:14px;color:var(--soft)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px;color:#fff;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--me);flex:none;margin:0}
+#rots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#rots button{padding:4px;font-size:18px;background:none;color:var(--soft)}
+#rots svg{display:block;width:100%;border-radius:4px;opacity:.65}
+#rots [aria-pressed=true]{background:#fff;color:var(--dark)}
+#rots [aria-pressed=true] svg{opacity:1}
+#court{display:block;width:100%;max-height:74vh;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#court text{font-family:"Barlow Condensed",sans-serif;font-weight:700;text-anchor:middle}
+.play{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;position:sticky;bottom:0;background:var(--bg);padding-block:8px;z-index:2}
+#go{background:var(--me);color:var(--dark);font-size:22px;font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+.info{background:#fff;color:var(--dark);border-radius:10px;padding:14px 16px}
+.info p:last-child{margin:0}
+.law{border-top:1px solid #b9cdd4;padding-top:8px}
+.q{font-size:24px;line-height:1.15;font-weight:600;margin:0}
+details{border-top:1px solid #3b7488;padding-top:6px}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+summary::after{content:"+";margin-left:auto;font-size:24px}
+details[open] summary::after{content:"\2212"}
+[hidden]{display:none!important}
+@media(min-width:820px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:32px;align-items:start}
+#left{position:sticky;top:12px}#court{max-height:calc(100vh - 110px)}}
+@media(max-width:819px){#left{order:2}#top{order:1}#notes{order:3}}
+.stack{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){#left{grid-row:1/3}#top{grid-column:2}#notes{grid-column:2}main{grid-template-rows:auto 1fr}}
+</style></head><body>
+<main>
+<div id="top" class="stack">
+<header><h1>Rotations 5-1</h1><div class="seg" id="mode"><button data-v="learn">Apprendre</button><button data-v="quiz">Quiz</button></div></header>
+<div class="row"><label for="role">Mon poste<select id="role"></select></label><label class="chk"><input type="checkbox" id="lib">Avec libéro</label></div>
+<div id="learn" class="stack">
+<div class="seg" id="side"><button data-v="rec">On reçoit</button><button data-v="srv">On sert</button></div>
+<div id="rots" role="group" aria-label="Rotation, selon la position du passeur"></div>
+</div>
+<div id="quiz" class="stack" hidden><p class="q" id="ask" aria-live="polite"></p><p id="score" style="margin:0;color:var(--soft)"></p></div>
+</div>
+<div id="left">
+<div class="seg" id="steps"></div>
+<svg id="court" viewBox="-0.9 -2.7 10.8 13.6" role="img" aria-label="Terrain vu de dessus, filet en haut"></svg>
+<div class="play"><button id="prev" aria-label="Étape précédente">Retour</button><button id="go"></button><button id="slow" aria-pressed="false">Ralenti</button></div>
+</div>
+<div id="notes" class="stack">
+<section class="info" aria-live="polite"><h2 id="t1"></h2><p id="t2"></p><p id="t3" class="law"></p></section>
+<label class="chk" id="freeL"><input type="checkbox" id="free">Placement libre quand on sert (règles FIVB 2025-2028)</label>
+<details><summary>Lire le terrain</summary>
+<p>P1 veut dire « passeur en position 1 ». L'équipe tourne dans le sens des aiguilles d'une montre, donc le passeur passe par P1, P6, P5, P4, P3, P2.</p>
+<p>P : passeur. Pt : pointu, toujours à l'opposé du passeur. R1 et R2 : réceptionneurs-attaquants. C1 et C2 : centraux. L : libéro. R1 suit le passeur au service, puis C1.</p>
+<p>Les ronds bleu foncé sont les joueurs arrière : ils ne peuvent ni contrer, ni attaquer un ballon au-dessus du filet depuis la zone des 3 mètres.</p></details>
+<details><summary>Ce que ton coach peut changer</summary>
+<p>Ce sont des placements classiques : réception à trois, libéro en 5, réceptionneur-attaquant arrière en 6. Certaines équipes mettent le libéro en 6, inversent centraux et réceptionneurs dans l'ordre de rotation, ou cachent le passeur autrement. En cas de différence, c'est ton coach qui a raison.</p>
+<p>Sans libéro, le central arrière prend ici sa place en réception et en défense.</p></details>
+</div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),SEQ=[1,6,5,4,3,2],ORD=['P','R1','C1','Pt','R2','C2'];
+const NAME={P:'Passeur',R1:'Réceptionneur-attaquant 1 (R1)',R2:'Réceptionneur-attaquant 2 (R2)',C1:'Central 1 (C1)',C2:'Central 2 (C2)',Pt:'Pointu',L:'Libéro'};
+const THE={P:'le passeur',R1:'R1',R2:'R2',C1:'C1',C2:'C2',Pt:'le pointu',L:'le libéro'};
+const STEPS={rec:['rec','att','base'],srv:['srv','base','def','ctr']};
+const LAB={rec:'Réception',att:'Attaque',base:'Base',srv:'Service',def:'Défense',ctr:'Contre-attaque'};
+// Coordonnées en mètres : x 0 (gauche) à 9 (droite), y 0 (filet) à 9 (ligne de fond). D = libéro ou central arrière.
+const REC={
+1:{P:[8.4,7.3],R1:[7.3,6],Pt:[.8,2.4],R2:[1.7,6.2],D:[4.5,6.7],C:[3.4,1.2]},
+6:{P:[5.6,2.2],R1:[7.4,6.3],Pt:[5.2,.9],R2:[1.7,5.8],D:[4.4,6.7],C:[6.6,1.3]},
+5:{P:[1,2.2],R1:[4.6,6.7],Pt:[8.2,1.6],R2:[2.2,5.7],D:[7.3,6.2],C:[.8,.9]},
+4:{P:[.6,.8],R1:[4.7,6.7],Pt:[8.5,7.9],R2:[2.4,5.6],D:[7.3,6.2],C:[1.8,1.3]},
+3:{P:[5.2,.8],R1:[1.7,5.6],Pt:[5.9,8.2],R2:[7.3,6.2],D:[4.4,6.6],C:[6.4,1.3]},
+2:{P:[6.2,.8],R1:[2.2,5.6],Pt:[1,8],R2:[4.6,6.7],D:[7.3,6.2],C:[.8,1.1]}};
+const SRV=[ // selon passeur en 3/6, 1/4, 2/5 : zones 4,3,2,5,6
+{4:[1.6,1.1],3:[4.4,1],2:[5.6,1],5:[1.8,5.8],6:[6.8,6]},
+{4:[3.3,1],3:[4.5,1],2:[5.7,1],5:[3.8,6.4],6:[5,6.2]},
+{4:[3.2,1],3:[4.4,1],2:[7.4,1.1],5:[4.6,6.2],6:[5.8,6.7]}];
+const T={
+base:{RF:[1.4,1.1],CF:[4.5,1],XF:[7.6,1.1],D:[1.8,5.8],RB:[4.5,7.4],XB:[7.3,5.8]},
+def:{RF:[2.1,3.2],CF:[6.6,.7],XF:[7.7,.7],D:[1.3,6.3],RB:[4.8,8.2],XB:[8.1,6]},
+att:{RF:[.7,3.3],CF:[4.3,2.4],P:[6.1,.8],PtF:[8.3,3.3],PtB:[7.9,4.9],D:[2.3,5.6],RB:[4.8,5.3]}};
+let S={role:'P',lib:true,side:'rec',s:1,i:0,mode:'learn',free:false,slow:false,ok:0,n:0,miss:[],ans:null};
+const load=o=>{for(const k in S)if(o&&k in o&&typeof o[k]===typeof S[k]||k==='ans'&&o&&o.ans)S[k]=o[k];if(!NAME[S.role])S.role='P';if(!SEQ.includes(S.s))S.s=1;if(!STEPS[S.side])S.side='rec';if(!STEPS[S.side][S.i])S.i=0};
+try{const o=JSON.parse(localStorage.getItem('rot51'));if(o)load({role:o.role,lib:o.lib,free:o.free,slow:o.slow})}catch(e){}
+
+const zone=(id,s)=>(s-1+ORD.indexOf(id))%6+1,front=z=>z>=2&&z<=4;
+function team(s,side,lib){ // qui est où dans l'ordre de rotation
+  const z={};ORD.forEach(i=>z[i]=zone(i,s));
+  const cb=front(z.C1)?'C2':'C1',cf=cb==='C1'?'C2':'C1',on=lib&&!(side==='srv'&&z[cb]===1),D=on?'L':cb;
+  const bench=lib?(on?cb:'L'):null;
+  if(on){z.L=z[cb];delete z[cb]}
+  return{z,cb,cf,D,bench,at:n=>Object.keys(z).find(k=>z[k]===n)};
+}
+function place(s,side,ph,lib,free){
+  const t=team(s,side,lib),z=t.z,o={},rf=front(z.R1)?'R1':'R2',rb=rf==='R1'?'R2':'R1',xf=front(z.P)?'P':'Pt',xb=xf==='P'?'Pt':'P';
+  if(ph==='rec'){const r=REC[s];for(const k of['P','Pt','R1','R2'])o[k]=r[k];o[t.D]=r.D;o[t.cf]=r.C}
+  else if(ph==='att'||ph==='ctr'){const a=T.att;o.P=a.P;o[t.cf]=a.CF;o[t.D]=a.D;o[rb]=a.RB;
+    o[rf]=a.RF;o.Pt=front(z.Pt)?a.PtF:a.PtB;
+    if(ph==='att'&&s===1){o.Pt=a.RF;o[rf]=a.PtF}}
+  else{const b=T[ph==='def'?'def':'base'];o[rf]=b.RF;o[t.cf]=b.CF;o[xf]=b.XF;o[t.D]=b.D;o[rb]=b.RB;o[xb]=b.XB;
+    if(ph==='srv'){if(!free)for(const n of[4,3,2,5,6])o[t.at(n)]=SRV[s%3][n];o[t.at(1)]=[7.5,9.7]}}
+  if(t.bench)o[t.bench]=[.1,10.2];
+  return o;
+}
+const PAIRS=[[4,3,'x'],[3,2,'x'],[5,6,'x'],[6,1,'x'],[4,5,'y'],[3,6,'y'],[2,1,'y']];
+function law(id,s,side,lib){
+  const t=team(s,side,lib),z=t.z[id],a=[];
+  for(const[p,q,d]of PAIRS){if(side==='srv'&&(p===1||q===1))continue;
+    if(z===p)a.push((d==='x'?'à gauche de ':'devant ')+THE[t.at(q)]);if(z===q)a.push((d==='x'?'à droite de ':'derrière ')+THE[t.at(p)])}
+  return a.join(', ').replace(/de le /g,'du ').replace(/, ([^,]*)$/,' et $1');
+}
+function explain(id,s,side,ph){
+  const t=team(s,side,S.lib),z=t.z[id],f=front(z),d=id===t.D,C=id[0]==='C',R=id[0]==='R';
+  if(t.bench===id)return id==='L'?['Sur le banc',`${t.at(1)} est au service et le libéro ne remplace pas le serveur ici. Tu entres à sa place dès que ton équipe perd l'échange.`]:['Sur le banc',`Le libéro joue à ta place en ligne arrière. Tu reviens en passant en position 4.`];
+  if(ph==='srv'){if(z===1)return['Derrière la ligne : tu sers',`Après la frappe, entre vite sur le terrain : ta place de défense est ${id==='P'||id==='Pt'?'en 1':R?'en 6':'en 5'}.`];
+    const go=f?(R?'en 4':C?'au centre du filet':'en 2'):(d?'en 5':R?'en 6':'en 1');
+    return[`Prêt à filer ${go}`,`Position ${z} dans l'ordre de rotation. ${S.free?'Tu peux déjà être à ta place de base avant le service.':'Colle-toi à ta future place sans doubler tes voisins, puis rejoins-la dès la frappe du serveur.'}`]}
+  if(ph==='rec'){
+    if(id==='P')return[f?(s===4?'Au filet, tout à gauche':'Au filet, déjà près de ta zone de passe'):s===1?'Caché derrière R1, à droite':s===6?'Caché derrière le pointu, près du filet':'Caché derrière C2, à gauche',s===4||s===5?'Tu ne reçois pas. Tu as la plus longue course : longe le filet vers la zone 2-3 dès que tu peux partir.':'Tu ne reçois pas. File entre les zones 2 et 3, face au réceptionneur, avant que le ballon arrive.'];
+    if(id==='Pt')return[f?(s===1?'À gauche, dégagé de la réception':'Près du filet, côté droit'):'Au fond, derrière les réceptionneurs',s===1?"Rotation particulière : tu attaques exceptionnellement en 4, puis tu reviens en 2 une fois le ballon passé.":f?"Tu ne reçois pas. Recule pour prendre ton élan en 2.":"Tu ne reçois pas. Laisse passer le ballon, puis rejoins la droite pour attaquer derrière les 3 mètres."];
+    if(C&&f)return['Près du filet, hors de la réception',"Laisse le couloir libre au passeur et aux réceptionneurs. Dès que la réception est jouée, prends ton élan au centre."];
+    const x=REC[s][d?'D':id][0];
+    return[`En réception, ${x<3?'à gauche':x<6?'au milieu':'à droite'}`,`Tu es un des trois réceptionneurs. Annonce « j'ai » tôt et envoie le ballon haut vers la zone 2-3.${d&&C?' Sans libéro, tu gardes ta place en ligne arrière.':''}${R&&f?' Ensuite, dégage-toi pour attaquer.':''}`]}
+  if(ph==='att'||ph==='ctr'){
+    if(id==='P')return['Au filet, entre 2 et 3',f?'Tu es avant : tu peux passer, ou attaquer en deuxième main.':'Tu es arrière : tu as trois attaquants devant, mais pas le droit d\'attaquer un ballon plus haut que le filet.'];
+    if(d)return['En couverture, à gauche',"Rapproche-toi de l'attaquant, bas sur tes appuis, pour relever un ballon contré."];
+    if(id==='Pt')return f?(s===1&&ph==='att'?['Élan en 4','Tu attaques à gauche car tu y étais en réception. Croise avec R1 seulement après l\'attaque.']:['Élan en 2','Tu attaques à droite, dans le dos du passeur.']):['Élan derrière les 3 mètres, à droite',"Tu es arrière : prends ton appel avant la ligne d'attaque."];
+    if(C)return['Élan au centre',"Pars tôt pour une attaque rapide. Même sans ballon, tu fixes le contreur central adverse."];
+    if(f)return s===1&&ph==='att'?['Élan en 2',"Tu attaques à droite, car le pointu est à gauche dans cette rotation. Tu rejoins le 4 après."]:['Élan en 4',"Sors large, presque hors du terrain, pour attaquer ouvert."];
+    return['Prêt au pipe, axe du terrain',"Tu es arrière : attaque au centre en prenant ton appel derrière les 3 mètres, ou couvre."]}
+  if(ph==='def'){const m="L'ailier adverse attaque en face de ta zone 2. ";
+    if(d)return['En 5, sur la grande diagonale',m+"C'est là que passent les attaques les plus fréquentes : reste profond et orienté vers l'attaquant."];
+    if(R)return f?['Hors contre : recule vers les 3 mètres',m+"Tu ne contres pas : prends la petite diagonale et les feintes courtes."]:['Au fond, en 6',m+"Lis le contre et couvre les ballons profonds ou touchés."];
+    if(C)return['Au contre, collé au joueur de 2',m+"Décale-toi et ferme l'espace entre vous deux."];
+    return f?['Au contre, côté ligne',m+"Tu places le contre et protèges la ligne. Le central vient se coller à toi."]:['En 1, sur la ligne',m+`Défends la ligne et les feintes derrière le contre.${id==='P'?' Si tu ne défends pas le ballon, pars passer.':''}`]}
+  const after=side==='rec'?'Le ballon est passé chez eux. ':'Le service est parti. ';
+  if(d)return['En 5, arrière gauche',after+'Avance les appuis et regarde leur passeur.'];
+  if(R)return f?['En 4, au filet',after+(s===1&&side==='rec'?'Tu reviens de la droite. ':'')+'Mains hautes, prêt à contrer leur attaquant de droite.']:['En 6, au fond',after+'Garde le terrain devant toi et lis le jeu.'];
+  if(C)return['En 3, au centre du filet',after+'Lis leur passeur, prêt à te déplacer à gauche ou à droite.'];
+  return f?['En 2, au filet',after+(id==='Pt'&&s===1&&side==='rec'?'Tu reviens de la gauche. ':'')+'Prêt à contrer leur attaquant de gauche.']:['En 1, arrière droit',after+(id==='P'?'Défends d\'abord, passe ensuite.':'Défends, puis prépare ton attaque arrière.')];
+}
+
+// Dessin
+const net=`<rect x="-.9" y="-2.7" width="10.8" height="13.6" fill="#0d4a5e"/><rect x="0" y="-2.7" width="9" height="11.7" fill="#e9793a"/><rect x="0" y="0" width="9" height="3" fill="#d9652a"/>
+<g stroke="#fff" stroke-width=".07" fill="none"><path d="M0-2.7V9H9V-2.7M0 3H9"/><path d="M-.8 3h.6M9.2 3h.6" stroke-dasharray=".15 .1"/></g>
+<g fill="#fff" fill-opacity=".2" font-size="1.5">${[[4,1.5,2.35],[3,4.5,2.35],[2,7.5,2.35],[5,1.5,7.6],[6,4.5,7.6],[1,7.5,7.6]].map(([n,x,y])=>`<text x="${x}" y="${y}">${n}</text>`).join('')}</g>
+<rect x="-.4" y=".06" width="9.8" height=".2" fill="#7c3311" fill-opacity=".45"/><rect x="-.5" y="-.09" width="10" height=".18" fill="#fff"/><path d="M-.5 0h10" stroke="#092b37" stroke-width=".06" stroke-dasharray=".06 .1"/><circle cx="-.5" cy="0" r=".16" fill="#092b37"/><circle cx="9.5" cy="0" r=".16" fill="#092b37"/><path d="M0-.2V.2M9-.2V.2" stroke="#d3122a" stroke-width=".12"/>
+<text x="4.5" y="-2.1" font-size=".5" fill="#fff">Adversaires</text>`;
+$('court').innerHTML=`<defs><marker id="ar" viewBox="0 0 6 6" refX="4" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L6 3L0 6z" fill="#ffd92e"/></marker></defs>${net}<text id="bk" x="1.9" y="10.36" font-size=".48" fill="#c9e2e9">Banc</text><path id="trail" fill="none" stroke="#ffd92e" stroke-width=".11" stroke-dasharray=".25 .16" marker-end="url(#ar)"/><g id="opp"><ellipse cx="8" cy="-.75" rx=".6" ry=".3" fill="#092b37"/><circle cx="8" cy="-.75" r=".36" fill="#c9e2e9"/></g><g id="men"></g><g id="tap"></g><ellipse id="sh" rx=".24" ry=".17" fill="#3d1605" fill-opacity=".45"/><g id="ball"><circle r=".29" fill="#fff" stroke="#092b37" stroke-width=".05"/><path d="M-.27-.08Q0 .08.1.27M-.1-.27Q.02 0 .27.08M-.2.2Q-.02 0 .2-.2" fill="none" stroke="#1766a6" stroke-width=".07"/></g>`;
+let cur={},raf=0,prevPos=null;
+const ph=()=>STEPS[S.side][S.i],pos=(i=S.i)=>place(S.s,S.side,STEPS[S.side][i],S.lib,S.free);
+function men(p){
+  cur=p;const t=team(S.s,S.side,S.lib);
+  $('men').innerHTML=Object.keys(p).sort((a,b)=>(a===S.role)-(b===S.role)).map(k=>{
+    if(S.mode==='quiz'&&k===S.role&&!S.ans)return'';
+    const me=k===S.role,b=k===t.bench,bk=!b&&!front(t.z[k]);
+    const c=me?'#ffd92e':k==='L'?'#b5123e':bk?'#0a4a7a':'#fff',i=me||c==='#fff'?'#092b37':'#fff';
+    return`<g transform="translate(${p[k]})" ${b?'opacity=".75"':''}><ellipse cy=".1" cx=".07" rx=".66" ry=".42" fill="#3d1605" fill-opacity=".3"/>${me?'<circle r=".72" fill="none" stroke="#ffd92e" stroke-width=".08"/>':''}<ellipse rx=".62" ry=".33" fill="${c}" stroke="#092b37" stroke-width=".04"/><circle r=".45" fill="${c}" stroke="#092b37" stroke-width=".04"/><text y=".2" font-size=".56" fill="${i}">${k}</text></g>`}).join('');
+}
+function ball(x,y,h=0){$('sh').setAttribute('transform',`translate(${x+h*.35} ${y+.15+h*.35})`);$('ball').setAttribute('transform',`translate(${x} ${y-h*.3}) scale(${1+h*.45})`)}
+const rest=(f,p)=>f==='rec'?[6.5,-2]:f==='att'||f==='ctr'?[p.P[0]+.55,p.P[1]-.45]:f==='srv'?[8.15,9.35]:f==='def'?[7.6,-.45]:S.side==='srv'?[2.5,-1.6]:[6.5,-1.6];
+function trail(a,b){const m=S.role,p=a&&a[m],q=b[m];let d='';if(p&&q&&S.mode==='learn'){const x=q[0]-p[0],y=q[1]-p[1],l=Math.hypot(x,y);if(l>1.3)d=`M${p}L${p[0]+x*(1-.85/l)} ${p[1]+y*(1-.85/l)}`}$('trail').setAttribute('d',d)}
+function still(){cancelAnimationFrame(raf);raf=0;const p=pos();men(p);ball(...rest(ph(),p));trail(prevPos,p);$('opp').style.display=ph()==='def'?'':'none';$('bk').style.display=S.lib?'':'none'}
+function move(){ // anime de l'étape courante vers la suivante
+  const a=pos(),f=ph(),t=team(S.s,S.side,S.lib);S.i++;const b=pos(),g=ph();prevPos=a;render(true);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return still();
+  trail(null,b);$('opp').style.display=g==='def'?'':'none';
+  const from=rest(f,a),to=rest(g,b),k=[[0,from]];
+  if(g==='att'){k.push([.42,a[t.D]])}
+  if(g==='ctr')k.push([.35,a[t.D]]);
+  if(g==='def')k.push([.5,[4.5,-.8]]);
+  if(f==='att')k.push([.45,S.s===1?[1,.7]:[.9,.7]]);
+  k.push([1,to]);
+  const dur=(S.slow?2:1)*2000,rcv=[t.D,'R1','R2'],e=x=>x<.5?2*x*x:1-2*(1-x)*(1-x);let t0;
+  const tick=now=>{t0??=now;const u=Math.min(1,(now-t0)/dur),p={};
+    for(const m in b){const w=(g==='att'&&rcv.includes(m))||(g==='ctr'&&m!=='P')?.4:g==='base'&&f==='att'?.45:f==='srv'?.12:0,v=e(Math.max(0,Math.min(1,(u-w)/(.95-w))));p[m]=[0,1].map(i=>a[m][i]+(b[m][i]-a[m][i])*v)}
+    men(p);let i=1;while(i<k.length-1&&u>k[i][0])i++;const[A,P]=k[i-1],[B,Q]=k[i],v=(u-A)/(B-A);ball(P[0]+(Q[0]-P[0])*v,P[1]+(Q[1]-P[1])*v,4*v*(1-v));
+    if(u<1)raf=requestAnimationFrame(tick);else still()};
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
+}
+const seg=(el,v)=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)));
+function render(anim){
+  const q=S.mode==='quiz',f=ph(),st=STEPS[S.side],last=S.i===st.length-1;
+  $('role').value=S.role;$('lib').checked=S.lib;$('free').checked=S.free;
+  seg($('mode'),S.mode);seg($('side'),S.side);$('slow').setAttribute('aria-pressed',S.slow);$('slow').style.cssText=S.slow?'background:#fff;color:#092b37':'';
+  $('learn').hidden=$('steps').hidden=$('slow').hidden=$('prev').hidden=q;$('quiz').hidden=!q;$('go').style.gridColumn=q?'1/-1':'';
+  $('freeL').hidden=S.side!=='srv'&&!q;
+  $('steps').innerHTML=st.map((x,i)=>`<button data-v="${i}" aria-pressed="${i===S.i}">${LAB[x]}</button>`).join('');
+  $('rots').innerHTML=SEQ.map(s=>{const p=place(s,S.side,f,S.lib,S.free),b=team(s,S.side,S.lib).bench;return`<button data-v="${s}" aria-pressed="${s===S.s}" aria-label="Rotation P${s}"><svg viewBox="-1 -1 11 12.4" aria-hidden="true"><path d="M-1-1h11v12.4h-11z" fill="#08394a"/><path d="M0 0h9v9H0z" fill="#e9793a"/><path d="M0 3h9" stroke="#fff" stroke-width=".2"/>${Object.keys(p).filter(k=>k!==b&&k!==S.role).map(k=>`<circle cx="${p[k][0]}" cy="${p[k][1]}" r=".6" fill="#fff" fill-opacity=".75"/>`).join('')}${b===S.role?'':`<circle cx="${p[S.role][0]}" cy="${p[S.role][1]}" r="1.15" fill="#ffd92e" stroke="#092b37" stroke-width=".25"/>`}</svg>P${s}</button>`}).join('');
+  $('prev').disabled=S.i===0;
+  $('go').textContent=q?(S.ans?'Question suivante':'Touche le terrain'):last?'Rotation suivante':{rec:'Service adverse !',srv:'Servir !',att:'Attaquer',base:'Ils attaquent',def:'Relancer'}[f];
+  $('go').disabled=q&&!S.ans;
+  const[a,b]=explain(S.role,S.s,S.side,f);
+  document.querySelector('.info').hidden=q&&!S.ans;
+  $('t1').textContent=(q&&S.ans?S.ans.v+' ':'')+a;$('t2').textContent=b;
+  const lg=(f==='rec'||f==='srv'&&!S.free)&&team(S.s,S.side,S.lib).z[S.role]?law(S.role,S.s,S.side,S.lib):'';
+  $('t3').hidden=!lg||(f==='srv'&&team(S.s,S.side,S.lib).z[S.role]===1);$('t3').textContent=lg?`Pour éviter la faute de position, à la frappe du serveur : reste ${lg}.`:'';
+  if(q){$('ask').textContent=`P${S.s}, ${S.side==='rec'?'on reçoit':'on sert'}. ${{rec:'Où attends-tu le service ?',srv:'Où te places-tu avant le service ?',att:'La réception est faite : où es-tu pour attaquer ?',base:'Le ballon passe chez eux : où est ta place de base ?',def:'Leur ailier attaque face à ta zone 2 : où défends-tu ?',ctr:'Ballon défendu : où vas-tu ?'}[f]}`;
+    $('score').textContent=S.n?`${S.ok} bien placé${S.ok>1?'s':''} sur ${S.n}. Tes erreurs reviennent plus souvent.`:'Ton joueur est caché. Touche l\'endroit où il doit être.'}
+  $('tap').innerHTML=q&&S.ans?`<g transform="translate(${S.ans.x} ${S.ans.y})" stroke="#092b37" stroke-width=".16"><path d="M-.3-.3L.3.3M.3-.3L-.3.3"/></g>`:'';
+  if(!anim)still();
+  try{localStorage.setItem('rot51',JSON.stringify({role:S.role,lib:S.lib,free:S.free,slow:S.slow}))}catch(e){}
+}
+const reset=()=>{S.i=0;prevPos=null};
+function ask(){
+  prevPos=null;S.ans=null;const all=[];
+  for(const s of SEQ)for(const side of['rec','srv'])if(team(s,side,S.lib).bench!==S.role)STEPS[side].forEach((_,i)=>{all.push([s,side,i])});
+  let c;do c=S.miss.length&&Math.random()<.4?S.miss[Math.random()*S.miss.length|0]:all[Math.random()*all.length|0];while(S.miss.length!==1&&c[0]===S.s&&c[1]===S.side&&c[2]===S.i);
+  [S.s,S.side,S.i]=c;render();
+}
+const newQuiz=()=>{S.ok=S.n=0;S.miss=[];ask()};
+const changed=()=>{if(S.mode==='quiz')newQuiz();else render()};
+$('role').innerHTML=Object.keys(NAME).map(k=>`<option value="${k}">${NAME[k]}</option>`).join('');
+$('role').onchange=e=>{S.role=e.target.value;if(S.role==='L')S.lib=true;prevPos=null;changed()};
+$('lib').onchange=e=>{S.lib=e.target.checked;if(!S.lib&&S.role==='L')S.role='C1';prevPos=null;changed()};
+$('free').onchange=e=>{S.free=e.target.checked;prevPos=null;changed()};
+const on=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)fn(b.dataset.v)});
+on('mode',v=>{if(v===S.mode)return;S.mode=v;if(v==='quiz')newQuiz();else{S.ans=null;reset();render()}});
+on('side',v=>{S.side=v;reset();render()});
+on('rots',v=>{S.s=+v;prevPos=null;render()});
+on('steps',v=>{S.i=+v;prevPos=S.i?pos(S.i-1):null;render()});
+$('slow').onclick=()=>{S.slow=!S.slow;render(!!raf)};
+$('prev').onclick=()=>{if(S.i){S.i--;prevPos=S.i?pos(S.i-1):null;render()}};
+$('go').onclick=()=>{if(S.mode==='quiz')return ask();if(raf)return still();if(S.i===STEPS[S.side].length-1){S.s=SEQ[(SEQ.indexOf(S.s)+1)%6];reset();render()}else move()};
+$('court').addEventListener('click',e=>{
+  if(S.mode!=='quiz'||S.ans)return;const m=$('court').getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m),q=pos()[S.role],d=Math.hypot(p.x-q[0],p.y-q[1]),ok=d<=1.4;
+  S.n++;if(ok)S.ok++;const same=c=>c[0]===S.s&&c[1]===S.side&&c[2]===S.i;S.miss=S.miss.filter(c=>!same(c));if(!ok)S.miss.push([S.s,S.side,S.i]);
+  S.ans={x:p.x,y:p.y,v:ok?'Bien placé.':d<2.5?'Presque.':'Pas là.'};render()});
+render();
+}
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body></html>
